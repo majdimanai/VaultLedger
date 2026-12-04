@@ -18,7 +18,7 @@ import java.util.List;
 public class Wallets {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private double id;
+    private long id;
 
     @Column (nullable = false)
     @Builder.Default
