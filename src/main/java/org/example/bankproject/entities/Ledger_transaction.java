@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 public class Ledger_transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "source_wallet_id")
     private Wallets sourceWallet;
