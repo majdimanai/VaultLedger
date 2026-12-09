@@ -10,6 +10,6 @@ import org.springframework.data.domain.Pageable;
 public interface WalletService {
     WalletResponse getMyWallet(String email);
     WalletResponse deposit(String email, DepositRequest depositRequest);
-    WalletResponse transaction(String email, TransferRequest transferRequest);
+    TransactionResponse transaction(String email, TransferRequest transferRequest);
     Page<TransactionResponse> getTransactionHistory(String email, Pageable pageable);
 }

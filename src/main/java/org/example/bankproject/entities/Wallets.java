@@ -3,6 +3,7 @@ package org.example.bankproject.entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.example.bankproject.enums.Currency;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
@@ -27,6 +28,10 @@ public class Wallets {
    @Column (nullable = false)
     @Builder.Default
     private long frozen_balance=0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 3)
+    private Currency currency;
 
     @Version
     private Long version;

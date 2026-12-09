@@ -10,6 +10,8 @@ public record TransferRequest(
         @Email(message = "Invalid receiver email format")
         String receiverEmail,
         @NotNull
-        double ammount
+        double ammount,
+
+        String description
 ) {
 }

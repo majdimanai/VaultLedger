@@ -7,6 +7,7 @@ import org.example.bankproject.dto.LoginRequest;
 import org.example.bankproject.dto.RegitreRequest;
 import org.example.bankproject.entities.User;
 import org.example.bankproject.entities.Wallets;
+import org.example.bankproject.enums.Currency;
 import org.example.bankproject.enums.Role;
 import org.example.bankproject.repositories.UserRepository;
 import org.example.bankproject.repositories.WalletRepository;
@@ -43,6 +44,7 @@ private final AuthenticationManager authenticationManager;
   User saveUser=userRepository.save(user);
         Wallets wallets=Wallets.builder()
                 .user(saveUser)
+                .currency(Currency.EUR)
                 .balance(0)
                 .build();
         walletRepository.save(wallets);
