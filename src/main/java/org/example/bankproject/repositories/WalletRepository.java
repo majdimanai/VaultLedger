@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface WalletRepository extends JpaRepository<Wallets,Long> {
-    Optional<Wallets> findByUser_Id(int id);
+    Optional<Wallets> findById(int id);
 
     Optional<Wallets> findByUser_Email(String userEmail);
 

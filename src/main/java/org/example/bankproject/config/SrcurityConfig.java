@@ -17,6 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+
 public class SrcurityConfig {
     private final JwtAuthenticationFilter authenticationFilter;
 private final AuthenticationProvider authenticationProvider;
