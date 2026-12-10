@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.bankproject.dto.AuthResponse;
 import org.example.bankproject.dto.LoginRequest;
 import org.example.bankproject.dto.RegitreRequest;
+import org.example.bankproject.entities.RefreshToken;
 import org.example.bankproject.entities.User;
 import org.example.bankproject.entities.Wallets;
 import org.example.bankproject.enums.Currency;
@@ -27,6 +28,7 @@ public class AuthServiceImpl implements AuthService {
 private final WalletRepository walletRepository;
 private final JwtService jwtService;
 private final AuthenticationManager authenticationManager;
+private final RefreshTokenService refreshTokenService;
    @Transactional
     @Override
     public AuthResponse registre(RegitreRequest regitreRequest) {
@@ -50,7 +52,8 @@ private final AuthenticationManager authenticationManager;
         walletRepository.save(wallets);
 
 String jwtToken=jwtService.generateToken(saveUser);
-return new AuthResponse(jwtToken,saveUser.getEmail(),saveUser.getRole().name());
+       RefreshToken refreshToken=refreshTokenService.createRefreshToken(saveUser.getEmail());
+return new AuthResponse(jwtToken,refreshToken.getToken(),saveUser.getEmail(),saveUser.getRole().name());
 
     }
 
@@ -62,7 +65,8 @@ return new AuthResponse(jwtToken,saveUser.getEmail(),saveUser.getRole().name());
        ));
                User user=(User) authentication.getPrincipal();
         String jwtToken = jwtService.generateToken(user);
-        return new AuthResponse(jwtToken,user.getEmail(),user.getRole().name());
+        RefreshToken refreshToken =refreshTokenService.createRefreshToken(user.getEmail());
+        return new AuthResponse(jwtToken,refreshToken.getToken(),user.getEmail(),user.getRole().name());
 
     }
 }
