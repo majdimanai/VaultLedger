@@ -37,10 +37,13 @@ public class WalletServiceImpl implements WalletService {
     }
 
 
-
+    @Transactional
     @Override
     public WalletResponse deposit(String email, DepositRequest depositRequest) {
         Wallets wallets =findByEmail(email);
+        if (wallets.isFrozen()) {
+            throw new IllegalStateException("Wallet is frozen. Contact support.");
+        }
         wallets.setBalance((long)(wallets.getBalance()+ depositRequest.ammount()));
         walletRepository.save(wallets);
         Ledger_transaction ex =Ledger_transaction.builder()
@@ -66,6 +69,12 @@ public class WalletServiceImpl implements WalletService {
         Wallets reciverEmail=walletRepository.findByUser_Email(transferRequest.receiverEmail()).orElseThrow(
                 ()->new ResourceNotFoundException("Receiver wallet not found for email: " + transferRequest.receiverEmail())
         );
+        if (senderwallets.isFrozen()) {
+            throw new IllegalStateException("Sender wallet is frozen. Contact support.");
+        }
+        if (reciverEmail.isFrozen()) {
+            throw new IllegalStateException("Receiver wallet is frozen. Contact support.");
+        }
         if (senderwallets.getBalance() < transferRequest.ammount()) {
             throw new InsufficientBalanceException("Insufficient balance in wallet");
         }

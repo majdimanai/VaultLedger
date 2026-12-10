@@ -42,6 +42,9 @@ public class Wallets {
   @OneToOne(cascade = CascadeType.ALL)
   @JoinColumn(name ="user_id",nullable = false,unique = true )
     private User user;
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean frozen = false;
 
 
 
