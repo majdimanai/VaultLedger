@@ -1,0 +1,61 @@
+<div class="min-h-screen flex items-center justify-center bg-slate-950 px-4">
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+
+    <!-- En-tête -->
+    <div class="text-center mb-8">
+      <h1 class="text-2xl font-bold text-white tracking-tight">VaultLedger</h1>
+      <p class="text-sm text-slate-400 mt-1">Connectez-vous à votre espace bancaire</p>
+    </div>
+
+    <!-- Alerte d'erreur (Signal errorMessage()) -->
+    @if (errorMessage()) {
+      <div class="mb-5 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Formulaire -->
+    <form (ngSubmit)="onSubmit()" class="space-y-5">
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          required
+          placeholder="majdi@vaultledger.com"
+          class="w-full px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-1.5">Mot de passe</label>
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          required
+          placeholder="••••••••"
+          class="w-full px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isLoading()"
+        class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold transition cursor-pointer"
+      >
+        @if (isLoading()) {
+          <span>Connexion en cours...</span>
+        } @else {
+          <span>Se connecter</span>
+        }
+      </button>
+    </form>
+    <p class="text-center text-sm text-slate-400 mt-6">
+      Pas encore de compte ?
+      <a routerLink="/register" class="text-indigo-400 hover:text-indigo-300 font-medium">Créer un compte</a>
+    </p>
+  </div>
+
+</div>
