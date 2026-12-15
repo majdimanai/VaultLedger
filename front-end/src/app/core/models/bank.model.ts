@@ -1,4 +1,3 @@
-
 export interface LoginRequest {
   email: string;
   password: string;
@@ -49,8 +48,8 @@ export interface EscrowRequest {
 
 export interface TransactionResponse {
   id: number;
-  type: string;
-  direction: string;
+  type: 'DEPOSIT' | 'TRANSFER' | string;
+  direction: 'IN' | 'OUT' | string;
   amount: number;
   counterparty: string;
   description: string;

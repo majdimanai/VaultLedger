@@ -1,0 +1,179 @@
+<div class="min-h-screen bg-slate-950 text-slate-100">
+
+  <!-- Navbar Admin -->
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-bold text-slate-950">
+          A
+        </div>
+        <span class="text-lg font-bold tracking-tight text-white">VaultLedger</span>
+        <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-semibold">
+          AUDIT & ADMIN
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a
+          routerLink="/dashboard"
+          class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition"
+        >
+          ← Mon Wallet
+        </a>
+        <button
+          (click)="logout()"
+          class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 hover:text-red-400 border border-slate-700 text-sm font-medium transition cursor-pointer"
+        >
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-8">
+
+    @if (errorMessage()) {
+      <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Outil d'inspection de portefeuille client -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <div>
+        <h2 class="text-base font-semibold text-white">Inspecter un portefeuille utilisateur</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Recherchez un client par adresse email pour consulter son solde en temps réel.</p>
+      </div>
+
+      <form (ngSubmit)="onInspectWallet()" class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="email"
+          name="searchEmail"
+          [(ngModel)]="searchEmail"
+          required
+          placeholder="client@vaultledger.com"
+          class="flex-1 px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 text-sm"
+        />
+        <button
+          type="submit"
+          [disabled]="isSearching()"
+          class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold text-sm transition cursor-pointer"
+        >
+          {{ isSearching() ? 'Recherche...' : 'Inspecter' }}
+        </button>
+      </form>
+
+      @if (searchError()) {
+        <div class="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
+          {{ searchError() }}
+        </div>
+      }
+
+      @if (inspectedWallet(); as w) {
+        <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-xs text-slate-400">Titulaire (Wallet #{{ w.walletId }})</p>
+            <p class="text-sm font-semibold text-white mt-0.5">{{ w.ownerEmail }}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Solde actuel</p>
+            <p class="text-xl font-bold text-amber-400">
+              {{ w.balance | number:'1.2-2' }} <span class="text-sm">{{ w.currency }}</span>
+            </p>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Grand Livre Global (Ledger Audit) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-white">Grand Livre Système (Audit Trail)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Total : {{ adminService.totalSystemTransactions() }} opérations enregistrées
+          </p>
+        </div>
+        <button
+          (click)="loadPage(adminService.currentPage())"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer"
+        >
+          Actualiser
+        </button>
+      </div>
+
+      @if (isLoading()) {
+        <div class="p-12 text-center text-slate-400 text-sm animate-pulse">
+          Chargement du grand livre...
+        </div>
+      } @else if (adminService.systemTransactions().length === 0) {
+        <div class="p-12 text-center text-slate-400 text-sm">
+          Aucune transaction dans le système.
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/50 text-slate-400 text-xs uppercase border-b border-slate-800">
+            <tr>
+              <th class="px-6 py-3.5">ID</th>
+              <th class="px-6 py-3.5">Type</th>
+              <th class="px-6 py-3.5">Flux (Source → Cible)</th>
+              <th class="px-6 py-3.5">Description</th>
+              <th class="px-6 py-3.5">Date</th>
+              <th class="px-6 py-3.5 text-right">Montant</th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              @for (tx of adminService.systemTransactions(); track tx.id) {
+                <tr class="hover:bg-slate-800/40 transition">
+                  <td class="px-6 py-4 font-mono text-xs text-slate-400">#{{ tx.id }}</td>
+                  <td class="px-6 py-4">
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium">
+                      {{ tx.type }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 font-mono text-xs text-indigo-300">
+                    {{ tx.counterparty }}
+                  </td>
+                  <td class="px-6 py-4 text-xs text-slate-400">
+                    {{ tx.description || '—' }}
+                  </td>
+                  <td class="px-6 py-4 text-xs text-slate-400">
+                    {{ tx.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+                  <td class="px-6 py-4 text-right font-semibold text-white">
+                    {{ tx.amount | number:'1.2-2' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (adminService.totalPages() > 1) {
+          <div class="px-6 py-3.5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>Page {{ adminService.currentPage() + 1 }} sur {{ adminService.totalPages() }}</span>
+            <div class="flex gap-2">
+              <button
+                (click)="loadPage(adminService.currentPage() - 1)"
+                [disabled]="adminService.currentPage() === 0"
+                class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 cursor-pointer"
+              >
+                Précédent
+              </button>
+              <button
+                (click)="loadPage(adminService.currentPage() + 1)"
+                [disabled]="adminService.currentPage() + 1 >= adminService.totalPages()"
+                class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 cursor-pointer"
+              >
+                Suivant
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+  </main>
+</div>
