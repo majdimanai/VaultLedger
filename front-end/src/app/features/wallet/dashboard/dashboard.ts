@@ -6,11 +6,14 @@ import { AuthService } from '../../../core/services/auth.service';
 
 import { EscrowService } from '../../../core/services/escrow.service';
 import {WalletService} from '../../../core/services/wallet';
+import {ChatWidgetComponent} from '../../chat-widget/chat-widget.component';
+
+
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule,ChatWidgetComponent],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {

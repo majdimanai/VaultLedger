@@ -29,6 +29,12 @@ application:
       secret-key: ${JWT_SECRET}
       expiration: ${JWT_EXPIRATION:86400000}
 
+groq:
+  api:
+    key: ${GROQ_API_KEY}
+    url: https://api.groq.com/openai/v1/chat/completions
+    model: openai/gpt-oss-20b
+
 logging:
   level:
     org.springframework.security: INFO
